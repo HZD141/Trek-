@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXPLORE | The Journey Begins</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@200;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ================== Reset & Base ================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background-color: #000; /* 图片加载前的底色 */
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; 
+        }
+
+        /* ================== 全屏背景图 ================== */
+        .bg-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2600&auto=format&fit=crop') center/cover no-repeat;
+            z-index: -1;
+            /* 叠加一层淡淡的黑色渐变，保证文字清晰，同时保留图片质感 */
+            filter: brightness(0.8) contrast(1.1);
+            /* 缓慢缩放动画，让静态图动起来 */
+            animation: slowZoom 20s infinite alternate;
+        }
+
+        @keyframes slowZoom {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        /* ================== 顶部 Logo ================== */
+        .header {
+            padding: 40px 60px;
+            display: flex; justify-content: space-between; align-items: center;
+            opacity: 0; animation: fadeIn 1.5s ease-out 0.5s forwards;
+        }
+        .logo {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+        .date {
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        /* ================== 核心视觉 (Center) ================== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        /* 巨大的英文标题 */
+        .hero-title {
+            font-family: 'Cinzel', serif;
+            font-size: 6vw; /* 响应式字体大小 */
+            font-weight: 400;
+            line-height: 1.2;
+            letter-spacing: 0.2em; /* 巨大的字间距 */
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1.5s ease-out 0.8s forwards;
+            cursor: default;
+            transition: letter-spacing 0.5s ease;
+        }
+        
+        /* 鼠标悬停时的微交互 */
+        .hero-title:hover {
+            letter-spacing: 0.25em; /* 字间距缓慢变大 */
+        }
+
+        .hero-subtitle {
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0;
+            margin-top: 20px;
+            animation: fadeIn 1.5s ease-out 1.5s forwards;
+            position: relative;
+        }
+        
+        /* 装饰线条 */
+        .hero-subtitle::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 1px;
+            background: rgba(255,255,255,0.5);
+            margin: 20px auto 0;
+        }
+
+        /* ================== 底部极简导航 (Bottom) ================== */
+        .footer-nav {
+            padding: 50px;
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            opacity: 0;
+            animation: fadeIn 1.5s ease-out 2s forwards;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+        }
+
+        /* 悬停时的下划线动画 */
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0%;
+            height: 1px;
+            background: #fff;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::before {
+            width: 100%;
+        }
+
+        /* 核心入口按钮 (特殊样式) */
+        .enter-btn {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 12px 30px;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.4s ease;
+            opacity: 0;
+            animation: fadeIn 1.5s ease-out 2.5s forwards;
+        }
+        
+        .enter-btn:hover {
+            background: white;
+            color: black;
+            border-color: white;
+        }
+
+        /* ================== 动画定义 ================== */
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* 响应式微调 */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 10vw; letter-spacing: 0.1em; }
+            .footer-nav { gap: 20px; padding: 30px; flex-wrap: wrap; }
+            .header { padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景图层 -->
+    <div class="bg-layer"></div>
+
+    <!-- 顶部 -->
+    <header class="header">
+        <div class="logo">TREK.</div>
+        <div class="date" id="date">OCTOBER 2025</div>
+    </header>
+
+    <!-- 中间核心 -->
+    <div class="main-content">
+        <h1 class="hero-title">EXPLORE<br>THE WORLD</h1>
+        <p class="hero-subtitle">Discover Nature's Beauty</p>
+        
+        <!-- 核心入口 -->
+        <a href="index.html" class="enter-btn">ENTER SITE</a>
+    </div>
+
+    <!-- 底部隐形导航 -->
+    <nav class="footer-nav">
+        <a href="routes.html" class="nav-link">Routes</a>
+        <a href="gear.html" class="nav-link">Gears</a>
+        <a href="community.html" class="nav-link">Community</a>
+        <a href="register.html" class="nav-link">Join Us</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="planner.html" class="nav-link">Planner</a>
+        <a href="survice.html" class="nav-link">Service</a>
+        <a href="login.html" class="nav-link">Login</a>
+    </nav>
+
+    <script>
+        // 简单的日期脚本，保持极简
+        const dateEl = document.getElementById('date');
+        const now = new Date();
+        const months = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+        dateEl.innerText = `${months[now.getMonth()]} ${now.getFullYear()}`;
+    </script>
+</body>
+</html>

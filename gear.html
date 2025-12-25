@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>装备实验室 | Gear Lab</title>
+    <!-- 引入国内加速图标库 -->
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* ================== CSS 变量定义 ================== */
+        :root {
+            --primary: #6BB700;       /* Komoot绿：主色调 */
+            --accent: #eef5e6;        /* 浅绿：背景点缀 */
+            --text-main: #333;        /* 深色文字 */
+            --text-sub: #666;         /* 辅助文字 */
+            --danger: #e74c3c;        /* 删除按钮颜色 */
+            --card-shadow: 0 8px 20px rgba(0,0,0,0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, "Microsoft YaHei", sans-serif; }
+        body { background: #fafafa; color: var(--text-main); padding-bottom: 80px; }
+
+        /* ================== 1. 顶部 Hero 区域 ================== */
+        .header {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.6)), url('images/first.jpg') center/cover no-repeat;
+            padding: 80px 20px 60px; text-align: center; border-bottom: 1px solid #eee;
+            color: white;
+            position: relative;
+        }
+        .header h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 10px; color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .header p { color: rgba(255,255,255,0.95); max-width: 600px; margin: 0 auto; }
+
+        /* ================== 2. 筛选 Tab ================== */
+        .tabs { display: flex; justify-content: center; gap: 15px; margin: 30px 0; }
+        .tab-btn {
+            padding: 8px 25px; border-radius: 20px; border: 1px solid #ddd; background: white; 
+            cursor: pointer; transition: 0.3s; color: #555; font-weight: 600;
+        }
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--primary); color: white; border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(44,110,49,0.3);
+        }
+
+        /* ================== 3. 装备卡片网格 ================== */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px;
+        }
+
+        .card {
+            background: white; border-radius: 12px; overflow: hidden; transition: 0.3s;
+            border: 1px solid #eee; display: flex; flex-direction: column;
+            position: relative;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: var(--card-shadow); }
+
+        .img-wrapper { height: 200px; overflow: hidden; background: #f0f0f0; position: relative; }
+        .card-img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .card:hover .card-img { transform: scale(1.08); }
+
+        .card-body { padding: 15px; flex: 1; display: flex; flex-direction: column; }
+        .tag { font-size: 0.75rem; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 5px; }
+        .title { font-size: 1.1rem; font-weight: bold; margin-bottom: 5px; }
+        .desc { font-size: 0.85rem; color: #888; margin-bottom: 15px; flex: 1; line-height: 1.5; }
+        
+        /* 交互按钮 */
+        .action-row { display: flex; gap: 10px; margin-top: auto; }
+        .btn-detail {
+            flex: 1; padding: 8px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer;
+        }
+        .btn-add {
+            flex: 2; padding: 8px; border: none; background: var(--primary); color: white; border-radius: 6px; 
+            cursor: pointer; font-weight: bold; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        /* 已添加状态 */
+        .btn-add.added { background: #e0e0e0; color: #999; }
+        .btn-add:hover:not(.added) { background: #1e4d22; }
+
+        /* ================== 4. 悬浮背包 (购物车入口) ================== */
+        .fab-cart {
+            position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px;
+            background: var(--primary); color: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+            box-shadow: 0 10px 25px rgba(44,110,49,0.4); cursor: pointer; transition: 0.3s; z-index: 100;
+        }
+        .fab-cart:hover { transform: scale(1.1); }
+        .badge {
+            position: absolute; top: -5px; right: -5px; background: var(--danger); color: white;
+            width: 24px; height: 24px; border-radius: 50%; font-size: 0.8rem;
+            display: flex; align-items: center; justify-content: center; border: 2px solid white;
+        }
+
+        /* ================== 5. 侧边栏清单 (新增功能！) ================== */
+        .cart-sidebar {
+            position: fixed; top: 0; right: -400px; width: 350px; height: 100%;
+            background: white; box-shadow: -5px 0 30px rgba(0,0,0,0.1); z-index: 1000;
+            padding: 20px; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; flex-direction: column;
+        }
+        .cart-sidebar.open { right: 0; }
+        
+        .cart-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid #eee; }
+        .cart-list { flex: 1; overflow-y: auto; padding: 20px 0; }
+        
+        /* 清单项样式 */
+        .cart-item { display: flex; gap: 10px; margin-bottom: 15px; background: #f9f9f9; padding: 10px; border-radius: 8px; }
+        .cart-item img { width: 50px; height: 50px; border-radius: 5px; object-fit: cover; }
+        .cart-item-info { flex: 1; }
+        .cart-item-title { font-size: 0.9rem; font-weight: bold; }
+        .btn-remove { color: var(--danger); cursor: pointer; font-size: 0.85rem; margin-top: 5px; display: inline-block; }
+        
+        /* 遮罩层 */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+            z-index: 900; display: none; backdrop-filter: blur(2px);
+        }
+        .overlay.active { display: block; }
+
+        /* 响应式 */
+        @media (max-width: 768px) { .cart-sidebar { width: 100%; right: -100%; } }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 头部 -->
+    <div class="header">
+        <a href="index.html" style="position: absolute; top:20px; left:20px; text-decoration:none; color:white; font-weight:bold; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">← 返回</a>
+        <h1>Gear Checklist</h1>
+        <p>创建您的专属徒步装备清单，不再遗漏任何重要物品。</p>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="filterData('all')">全部</button>
+            <button class="tab-btn" onclick="filterData('clothing')">服饰</button>
+            <button class="tab-btn" onclick="filterData('equipment')">装备</button>
+            <button class="tab-btn" onclick="filterData('camp')">露营</button>
+        </div>
+    </div>
+
+    <!-- 2. 主体网格 -->
+    <div class="container">
+        <!-- 新增：装备推荐栏 -->
+        <div style="background: linear-gradient(135deg, #6BB700, #8BC34A); color: white; padding: 30px; border-radius: 12px; margin-bottom: 30px; text-align: center;">
+            <h2 style="margin-bottom: 15px; font-size: 1.8rem;"><i class="fas fa-fire"></i> 本周热门装备</h2>
+            <p style="opacity: 0.9; font-size: 0.95rem; margin-bottom: 20px;">根据社区驴友使用频率推荐</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; backdrop-filter: blur(10px);">
+                    <i class="fas fa-tshirt" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <h4 style="font-size: 1rem; margin-bottom: 5px;">速干衣物</h4>
+                    <p style="font-size: 0.85rem; opacity: 0.8;">95%用户必备</p>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; backdrop-filter: blur(10px);">
+                    <i class="fas fa-hiking" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <h4 style="font-size: 1rem; margin-bottom: 5px;">登山杖</h4>
+                    <p style="font-size: 0.85rem; opacity: 0.8;">减轻30%负担</p>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; backdrop-filter: blur(10px);">
+                    <i class="fas fa-lightbulb" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <h4 style="font-size: 1rem; margin-bottom: 5px;">头灯</h4>
+                    <p style="font-size: 0.85rem; opacity: 0.8;">夜行必备神器</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 装备小贴士 -->
+        <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+            <h3 style="color: #856404; margin-bottom: 10px;"><i class="fas fa-lightbulb"></i> 装备选购小贴士</h3>
+            <ul style="color: #856404; line-height: 2; margin-left: 20px;">
+                <li>优先选择轻量化装备，每减少100g都是胜利</li>
+                <li>三层穿衣法：内层排汗，中层保暖，外层防护</li>
+                <li>不要一次性买齐，先租后买更经济</li>
+                <li>关注二手市场，很多装备性价比超高</li>
+            </ul>
+        </div>
+
+        <div class="grid" id="grid">
+            <!-- JS 将自动渲染这里 -->
+        </div>
+
+        <!-- 新增：装备知识科普 -->
+        <div style="margin-top: 50px; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+            <h2 style="text-align: center; margin-bottom: 30px; color: var(--primary); font-size: 2rem;">
+                <i class="fas fa-graduation-cap"></i> 装备知识科普
+            </h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px;">
+                <div style="border: 1px solid #eee; padding: 20px; border-radius: 10px; transition: all 0.3s;" onmouseover="this.style.boxShadow='0 8px 20px rgba(0,0,0,0.1)'; this.style.transform='translateY(-5px)'" onmouseout="this.style.boxShadow='none'; this.style.transform='translateY(0)'">
+                    <div style="width: 50px; height: 50px; background: #e8f5e9; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 15px;">
+                        <i class="fas fa-shoe-prints" style="color: var(--primary); font-size: 1.5rem;"></i>
+                    </div>
+                    <h3 style="margin-bottom: 10px; color: #333;">如何选择徒步鞋？</h3>
+                    <p style="color: #666; line-height: 1.8; font-size: 0.95rem;">高帮鞋保护脚踝，适合重装；低帮鞋灵活轻便，适合轻装。防水透气性能是关键指标。</p>
+                </div>
+                <div style="border: 1px solid #eee; padding: 20px; border-radius: 10px; transition: all 0.3s;" onmouseover="this.style.boxShadow='0 8px 20px rgba(0,0,0,0.1)'; this.style.transform='translateY(-5px)'" onmouseout="this.style.boxShadow='none'; this.style.transform='translateY(0)'">
+                    <div style="width: 50px; height: 50px; background: #e3f2fd; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 15px;">
+                        <i class="fas fa-backpack" style="color: #1976d2; font-size: 1.5rem;"></i>
+                    </div>
+                    <h3 style="margin-bottom: 10px; color: #333;">背包容量怎么选？</h3>
+                    <p style="color: #666; line-height: 1.8; font-size: 0.95rem;">1-2天行程选30-40L，3-5天选50-65L，长线徒步需要70L以上。背负系统比容量更重要。</p>
+                </div>
+                <div style="border: 1px solid #eee; padding: 20px; border-radius: 10px; transition: all 0.3s;" onmouseover="this.style.boxShadow='0 8px 20px rgba(0,0,0,0.1)'; this.style.transform='translateY(-5px)'" onmouseout="this.style.boxShadow='none'; this.style.transform='translateY(0)'">
+                    <div style="width: 50px; height: 50px; background: #fff3e0; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 15px;">
+                        <i class="fas fa-campground" style="color: #f57c00; font-size: 1.5rem;"></i>
+                    </div>
+                    <h3 style="margin-bottom: 10px; color: #333;">帐篷如何维护？</h3>
+                    <p style="color: #666; line-height: 1.8; font-size: 0.95rem;">使用后务必晾干，防止发霉。定期检查防水涂层，出现老化及时补涂。收纳时不要过度挤压。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 悬浮背包按钮 -->
+    <div class="fab-cart" onclick="toggleCartSidebar()">
+        <i class="fas fa-backpack"></i>
+        <div class="badge" id="cart-count">0</div>
+    </div>
+
+    <!-- 4. 侧边清单栏 (购物车) -->
+    <div class="overlay" id="overlay" onclick="toggleCartSidebar()"></div>
+    <div class="cart-sidebar" id="sidebar">
+        <div class="cart-header">
+            <h2>我的清单</h2>
+            <i class="fas fa-times" style="cursor:pointer; font-size:1.5rem;" onclick="toggleCartSidebar()"></i>
+        </div>
+        <div class="cart-list" id="cart-list-container">
+            <!-- 动态生成的清单项 -->
+            <div style="text-align:center; color:#999; margin-top:50px;">清单是空的，快去添加吧！</div>
+        </div>
+        <button onclick="alert('清单已保存！')" style="width:100%; padding:15px; background:var(--primary); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">保存清单</button>
+    </div>
+
+    <!-- 5. 核心 JS 逻辑 (答辩重点) -->
+    <script>
+        /**
+         * 答辩解释点：数据驱动视图 (Data-Driven View)
+         * 我们将装备数据存在一个数组对象里，而不是死写在 HTML 中。
+         * 这样便于后续连接后端数据库。
+         */
+        const gears = [
+            // 101 硬壳冲锋衣
+            { id: 101, type: 'clothing', title: '硬壳冲锋衣', desc: 'Gore-TexPro面料，防风防雨。', img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80' },
+            // 102 碳纤登山杖
+            { id: 102, type: 'equipment', title: '碳纤登山杖', desc: '外锁结构，单支仅重180g。', img: 'https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=600&q=80' },
+            // 103 单人帐篷
+            { id: 103, type: 'camp', title: '单人帐篷', desc: '自立结构，抗7级大风。', img: 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=600&q=80' },
+            // 104 防水徒步鞋
+            { id: 104, type: 'clothing', title: '防水徒步鞋', desc: 'Vibram大底，防滑耐磨。', img: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80' },
+            // 105 速干排汗衫
+            { id: 105, type: 'clothing', title: '速干排汗衫', desc: 'Coolmax纤维，保持体表干燥。', img: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=600&q=80' },
+            // 106 GPS导航仪
+            { id: 106, type: 'equipment', title: 'GPS导航仪', desc: '长续航，支持离线轨迹导入。', img: 'https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=600&q=80' },
+            // 107 羽绒睡袋
+            { id: 107, type: 'camp', title: '羽绒睡袋', desc: '800蓬松度，舒适温标-10℃。', img: 'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=600&q=80' },
+            // 108 强光头灯
+            { id: 108, type: 'equipment', title: '强光头灯', desc: '400流明，IPX6级防水。', img: 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=600&q=80' },
+            // 109 保温水壶
+            { id: 109, type: 'equipment', title: '保温水壶', desc: '真空保温，24小时恒温。', img: 'https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=600&q=80' },
+            // 110 户外炊具套装
+            { id: 110, type: 'camp', title: '户外炊具套装', desc: '钛合金材质，轻便耐用。', img: 'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=600&q=80' },
+            // 111 抓绒保暖衣
+            { id: 111, type: 'clothing', title: '抓绒保暖衣', desc: 'Polartec材质，轻薄保暖。', img: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=600&q=80' },
+            // 112 户外背包
+            { id: 112, type: 'equipment', title: '户外背包', desc: '50L大容量，专业背负系统。', img: 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=600&q=80' },
+            // 113 防潮垫
+            { id: 113, type: 'camp', title: '防潮垫', desc: '自充气设计，厚度3.8cm。', img: 'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=600&q=80' },
+            // 114 防晒皮肤衣
+            { id: 114, type: 'clothing', title: '防晒皮肤衣', desc: 'UPF50+，轻薄透气。', img: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=600&q=80' },
+            // 115 指南针
+            { id: 115, type: 'equipment', title: '指南针', desc: '军用级精准度，夜光刻度。', img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80' },
+            // 116 便携折叠椅
+            { id: 116, type: 'camp', title: '便携折叠椅', desc: '铝合金框架，承重120kg。', img: 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=600&q=80' },
+            // 117 徒步裤
+            { id: 117, type: 'clothing', title: '徒步裤', desc: '速干弹力，多口袋设计。', img: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80' },
+            // 118 急救包
+            { id: 118, type: 'equipment', title: '急救包', desc: '户外急救全套装备。', img: 'https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=600&q=80' },
+            // 119 天幕
+            { id: 119, type: 'camp', title: '天幕', desc: '防雨防晒，多场景使用。', img: 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=600&q=80' },
+            // 120 保暖手套
+            { id: 120, type: 'clothing', title: '保暖手套', desc: '防风防水，触屏设计。', img: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80' }
+        ];
+
+        // 状态管理：存储用户已添加的装备 ID
+        let cart = [];
+
+        const grid = document.getElementById('grid');
+        const cartListContainer = document.getElementById('cart-list-container');
+        const badge = document.getElementById('cart-count');
+
+        /**
+         * 答辩解释点：容错机制 (Robustness)
+         * 如果图片链接挂了，这个函数会自动将图片替换成占位图。
+         * 确保页面布局不会因为网络问题而崩坏。
+         */
+        function handleImgError(img) {
+            img.onerror = null; // 防止死循环
+            img.src = 'https://placehold.co/600x400/eee/333?text=No+Image';
+        }
+
+        // 渲染主网格
+        function renderGrid(filterType) {
+            grid.innerHTML = '';
+            
+            // 筛选数据
+            const list = filterType === 'all' ? gears : gears.filter(g => g.type === filterType);
+            
+            list.forEach(item => {
+                // 检查该商品是否已在清单中
+                const isAdded = cart.includes(item.id);
+                
+                // 动态生成 HTML
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="img-wrapper">
+                        <img src="${item.img}" class="card-img" onerror="handleImgError(this)">
+                    </div>
+                    <div class="card-body">
+                        <span class="tag">${item.type.toUpperCase()}</span>
+                        <h3 class="title">${item.title}</h3>
+                        <p class="desc">${item.desc}</p>
+                        <div class="action-row">
+                            <button class="btn-detail" onclick="alert('显示 ${item.title} 的详情')">详情</button>
+                            <button class="btn-add ${isAdded ? 'added' : ''}" onclick="toggleItem(${item.id})">
+                                ${isAdded ? '<i class="fas fa-check"></i> 已加' : '<i class="fas fa-plus"></i> 加入'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /**
+         * 答辩解释点：交互逻辑 (Interaction Logic)
+         * 这是你要求的“删除”功能的核心。
+         * 如果物品已在清单，点击则移除；如果不在，则添加。
+         * 这体现了状态管理的思维。
+         */
+        function toggleItem(id) {
+            if (cart.includes(id)) {
+                // 如果已存在，则移除 (Array Filter)
+                cart = cart.filter(itemId => itemId !== id);
+            } else {
+                // 如果不存在，则添加 (Array Push)
+                cart.push(id);
+            }
+            // 更新视图：重新渲染网格按钮状态 + 更新侧边栏 + 更新角标
+            updateUI();
+        }
+
+        // 统一更新 UI
+        function updateUI() {
+            // 1. 更新角标数字
+            badge.innerText = cart.length;
+            badge.style.transform = 'scale(1.2)'; // 小动画
+            setTimeout(() => badge.style.transform = 'scale(1)', 200);
+
+            // 2. 刷新当前网格的按钮状态（不需要重新渲染整个DOM，只切换class更高效，但为了代码简单这里重新渲染当前筛选状态也行，或者我们只重新调用一次renderGrid的大逻辑）
+            // 为了简单起见，我们重新获取当前激活的Tab来重绘
+            const activeTab = document.querySelector('.tab-btn.active').innerText === '全部' ? 'all' : 
+                              document.querySelector('.tab-btn.active').getAttribute('onclick').match(/'(.*)'/)[1];
+            renderGrid(activeTab);
+
+            // 3. 渲染侧边栏列表
+            renderCartList();
+        }
+
+        // 渲染侧边栏的具体内容
+        function renderCartList() {
+            if (cart.length === 0) {
+                cartListContainer.innerHTML = '<div style="text-align:center; color:#999; margin-top:50px;">清单是空的，快去添加吧！</div>';
+                return;
+            }
+
+            cartListContainer.innerHTML = '';
+            cart.forEach(id => {
+                const item = gears.find(g => g.id === id);
+                if (item) {
+                    cartListContainer.innerHTML += `
+                        <div class="cart-item">
+                            <img src="${item.img}" onerror="handleImgError(this)">
+                            <div class="cart-item-info">
+                                <div class="cart-item-title">${item.title}</div>
+                                <div class="btn-remove" onclick="toggleItem(${item.id})">
+                                    <i class="fas fa-trash"></i> 移除
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        // 切换 Tab
+        window.filterData = function(type) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            renderGrid(type);
+        }
+
+        // 开关侧边栏
+        function toggleCartSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        // 初始化
+        renderGrid('all');
+    </script>
+</body>
+</html>

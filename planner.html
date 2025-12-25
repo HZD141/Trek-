@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>行程规划 - Komoot Outdoor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6BB700;
+            --primary-dark: #4e8700;
+            --text: #2b3137;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --error: #ff4d4f;
+            --success: #52c41a;
+            --muted: #6b7280;
+            --glass: rgba(255, 255, 255, 0.82);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 20%, rgba(107,183,0,0.08), transparent 30%),
+                        radial-gradient(circle at 80% 10%, rgba(0,140,255,0.08), transparent 30%),
+                        linear-gradient(135deg, #f7fff5 0%, #eef5ff 60%, #f7fff2 100%);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* 头部样式 */
+        .header {
+            background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 320px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--white);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            backdrop-filter: blur(8px);
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.35);
+        }
+
+        .back-btn:hover {
+            background: var(--primary);
+        }
+
+        .header h1 {
+            font-size: 2.6rem;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.35);
+            letter-spacing: 0.5px;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.25);
+            backdrop-filter: blur(10px);
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
+        /* 主体容器 */
+        .container {
+            max-width: 1200px;
+            margin: -60px auto 60px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 卡片通用样式 */
+        .card {
+            background: var(--glass);
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.6);
+            backdrop-filter: blur(12px);
+        }
+
+        .section-title {
+            color: var(--primary);
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid #eef2f3;
+            padding-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .section-title i {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: rgba(107, 183, 0, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e6e9f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: 0.25s ease;
+            outline: none;
+            background: rgba(255,255,255,0.8);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(107, 183, 0, 0.1);
+        }
+
+        .form-control.error {
+            border-color: var(--error);
+        }
+
+        .form-control.success {
+            border-color: var(--success);
+        }
+
+        .error-msg {
+            color: var(--error);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, #8adf00 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 12px 30px rgba(107,183,0,0.25);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 15px 40px rgba(107,183,0,0.35);
+        }
+
+        /* 结果展示区 */
+        .result-placeholder {
+            text-align: center;
+            color: #999;
+            padding: 50px 0;
+        }
+
+        .trip-card {
+            background: linear-gradient(135deg, #fdfbfb 0%, #f2f6ff 100%);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e8efff;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .trip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .trip-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .trip-date {
+            background: rgba(107,183,0,0.15);
+            color: var(--primary-dark);
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+            border: 1px solid #edf1f5;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .countdown-box {
+            margin-top: 20px;
+            background: #f0f9ff;
+            border: 1px solid #d0e7ff;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            color: #0f5fbf;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="index.html" class="back-btn">← 返回首页</a>
+        <div class="hero-pill"><i class="fas fa-seedling"></i> Komoot Outdoor · Planner</div>
+        <h1><i class="fas fa-map-marked-alt"></i> 徒步行程规划器</h1>
+        <p>科学计算行程耗时，合理评估体能消耗</p>
+    </div>
+
+    <div class="container">
+        <!-- 左侧：表单输入区 -->
+        <div class="card">
+            <div class="section-title">
+                <i class="fas fa-edit"></i>
+                <h3>输入行程信息</h3>
+            </div>
+            
+            <form id="plannerForm" novalidate>
+                <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:10px;">
+                    <span style="color: var(--muted); font-size: 0.9rem;">填写后点击计算即可生成报告</span>
+                    <button type="button" id="fillSample" style="padding:6px 12px; border-radius:10px; border:1px solid #d9e4ff; background:#f4f7ff; color:#1f4b99; cursor:pointer; font-weight:600;">一键示例</button>
+                </div>
+                <!-- 1. 文本校验 -->
+                <div class="form-group">
+                    <label for="tripName">行程名称</label>
+                    <input type="text" id="tripName" class="form-control" placeholder="例如：周末清凉谷徒步">
+                    <div class="error-msg">名称至少包含2个字符，且不能包含特殊符号</div>
+                </div>
+
+                <!-- 2. 日期对象应用 -->
+                <div class="form-group">
+                    <label for="tripDate">出发日期</label>
+                    <input type="date" id="tripDate" class="form-control">
+                    <div class="error-msg">出发日期必须是今天或未来</div>
+                </div>
+
+                <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <!-- 3. 数字校验 -->
+                    <div>
+                        <label for="distance">徒步距离 (km)</label>
+                        <input type="number" id="distance" class="form-control" placeholder="0" min="0" step="0.1">
+                        <div class="error-msg">请输入有效的距离</div>
+                    </div>
+                    <div>
+                        <label for="elevation">爬升高度 (m)</label>
+                        <input type="number" id="elevation" class="form-control" placeholder="0" min="0">
+                        <div class="error-msg">请输入有效的爬升高度</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="difficulty">路线难度</label>
+                    <select id="difficulty" class="form-control">
+                        <option value="1">简单 (平路为主)</option>
+                        <option value="1.2">中等 (有一定起伏)</option>
+                        <option value="1.5">困难 (陡峭山路)</option>
+                        <option value="2.0">专家 (需要攀爬)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">接收计划书邮箱 (选填)</label>
+                    <input type="email" id="email" class="form-control" placeholder="your@email.com">
+                    <div class="error-msg">请输入合法的邮箱格式</div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-calculator"></i> 开始计算
+                </button>
+            </form>
+        </div>
+
+        <!-- 右侧：结果展示区 (DOM操作目标) -->
+        <div class="card">
+            <div class="section-title">
+                <i class="fas fa-chart-pie"></i>
+                <h3>行程评估报告</h3>
+            </div>
+            <div id="resultContainer">
+                <div class="result-placeholder">
+                    <i class="fas fa-hiking" style="font-size: 4rem; color: #eee; margin-bottom: 20px;"></i>
+                    <p>请在左侧填写信息，点击计算生成报告</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const form = document.getElementById('plannerForm');
+        const resultContainer = document.getElementById('resultContainer');
+        const fillSampleBtn = document.getElementById('fillSample');
+
+        // 初始化日期为今天，方便直接计算
+        const tripDateInput = document.getElementById('tripDate');
+        tripDateInput.value = new Date().toISOString().split('T')[0];
+
+        // 1. 表单验证逻辑
+        const validators = {
+            tripName: (value) => {
+                // 简单校验：去掉正则，仅要求最少两个字符
+                return value.trim().length >= 2;
+            },
+            tripDate: (value) => {
+                if (!value) return false;
+                // Date对象：验证日期是否在未来
+                const selectedDate = new Date(value);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0); // 清除时间部分，只比日期
+                return selectedDate >= today;
+            },
+            distance: (value) => {
+                // Math对象：验证是否为正数
+                return value !== '' && !isNaN(value) && parseFloat(value) > 0;
+            },
+            elevation: (value) => {
+                return value !== '' && !isNaN(value) && parseFloat(value) >= 0;
+            },
+            email: (value) => {
+                if (value === '') return true; // 选填
+                // 去掉正则的简易邮箱校验
+                return value.includes('@') && value.includes('.');
+            }
+        };
+
+        // 辅助函数：显示/隐藏错误信息
+        function setInputStatus(input, isValid) {
+            const formGroup = input.parentElement;
+            const errorMsg = formGroup.querySelector('.error-msg');
+            
+            if (isValid) {
+                input.classList.remove('error');
+                input.classList.add('success');
+                if (errorMsg) errorMsg.style.display = 'none';
+            } else {
+                input.classList.remove('success');
+                input.classList.add('error');
+                if (errorMsg) errorMsg.style.display = 'block';
+            }
+            return isValid;
+        }
+
+        // 2. 监听表单提交
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // 阻止默认提交
+
+            let isFormValid = true;
+            const formData = {};
+
+            // 遍历所有输入框进行验证
+            ['tripName', 'tripDate', 'distance', 'elevation', 'email'].forEach(id => {
+                const input = document.getElementById(id);
+                const isValid = validators[id](input.value);
+                setInputStatus(input, isValid);
+                if (!isValid) isFormValid = false;
+                formData[id] = input.value;
+            });
+
+            // 获取select的值
+            formData.difficulty = document.getElementById('difficulty').value;
+
+            if (isFormValid) {
+                generateReport(formData);
+            }
+        });
+
+        // 一键示例：快速填充可用数据，便于演示
+        fillSampleBtn.addEventListener('click', () => {
+            const sample = {
+                tripName: '周末清凉谷徒步',
+                tripDate: new Date().toISOString().split('T')[0],
+                distance: '12.5',
+                elevation: '680',
+                difficulty: '1.2',
+                email: 'hiker@example.com'
+            };
+
+            Object.entries(sample).forEach(([key, val]) => {
+                const el = document.getElementById(key);
+                if (el) el.value = val;
+            });
+
+            // 重置校验状态与错误提示
+            ['tripName', 'tripDate', 'distance', 'elevation', 'email'].forEach(id => {
+                const input = document.getElementById(id);
+                if (!input) return;
+                input.classList.remove('error', 'success');
+                const errorMsg = input.parentElement.querySelector('.error-msg');
+                if (errorMsg) errorMsg.style.display = 'none';
+            });
+        });
+
+        // 3. 核心计算与DOM生成
+        function generateReport(data) {
+            // --- Math对象应用：Naismith定律计算 ---
+            // 基础时间：每5公里1小时
+            const baseTimeDist = parseFloat(data.distance) / 5;
+            // 爬升时间：每600米1小时
+            const baseTimeElev = parseFloat(data.elevation) / 600;
+            // 总时间 * 难度系数
+            const totalHours = (baseTimeDist + baseTimeElev) * parseFloat(data.difficulty);
+            
+            // Math.floor 和 Math.round 处理时间显示
+            const hours = Math.floor(totalHours);
+            const minutes = Math.round((totalHours - hours) * 60);
+
+            // 卡路里估算：(距离km * 50 + 爬升m * 2) * 难度
+            const calories = Math.round((parseFloat(data.distance) * 50 + parseFloat(data.elevation) * 2) * parseFloat(data.difficulty));
+
+            // --- Date对象应用：倒计时计算 ---
+            const tripDateObj = new Date(data.tripDate);
+            const today = new Date();
+            // 计算毫秒差值，转换为天数
+            const diffTime = Math.abs(tripDateObj - today);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+
+            // --- DOM操作：创建新元素 ---
+            const reportCard = document.createElement('div');
+            reportCard.className = 'trip-card';
+            
+            // 使用模板字符串构建HTML
+            reportCard.innerHTML = `
+                <div class="trip-header">
+                    <span class="trip-title">${data.tripName}</span>
+                    <span class="trip-date">${data.tripDate}</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">${hours}h ${minutes}m</div>
+                        <div class="stat-label">预计耗时</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${calories}</div>
+                        <div class="stat-label">消耗卡路里 (kcal)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${data.distance} km</div>
+                        <div class="stat-label">总距离</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${data.elevation} m</div>
+                        <div class="stat-label">累计爬升</div>
+                    </div>
+                </div>
+                <div class="countdown-box">
+                    <i class="fas fa-hourglass-half"></i> 距离出发还有 <strong>${diffDays}</strong> 天，请做好准备！
+                </div>
+                <button onclick="this.parentElement.remove()" style="margin-top:10px; width:100%; padding:8px; border:none; background:#ff4d4f; color:white; border-radius:4px; cursor:pointer;">删除此记录</button>
+            `;
+
+            // 清空占位符（如果是第一次添加）
+            if (resultContainer.querySelector('.result-placeholder')) {
+                resultContainer.innerHTML = '';
+            }
+
+            // 将新卡片插入到容器最前面
+            resultContainer.insertBefore(reportCard, resultContainer.firstChild);
+
+            // 简单的成功提示
+            alert(`"${data.tripName}" 规划成功！`);
+        }
+
+        // 实时验证体验优化：输入时即时验证
+        ['tripName', 'distance', 'elevation'].forEach(id => {
+            document.getElementById(id).addEventListener('input', function() {
+                validators[id](this.value) ? setInputStatus(this, true) : setInputStatus(this, false);
+            });
+        });
+    </script>
+</body>
+</html>

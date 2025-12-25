@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>精选路书 | 探索未知</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #2c6e31; --dark: #1d1d1f; --gray: #f5f5f7; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, "Microsoft YaHei", sans-serif; }
+        body { background: #fff; color: var(--dark); line-height: 1.6; }
+
+        /* 滚动动画类 */
+        .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* Hero */
+        .hero {
+            height: 60vh; background: url('https://picsum.photos/id/1018/1920/1080') center/cover;
+            display: flex; align-items: center; justify-content: center; color: white; text-align: center;
+            position: relative;
+        }
+        .hero::after { content:''; position:absolute; inset:0; background:rgba(0,0,0,0.4); }
+        .hero-content { position: relative; z-index: 10; }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 15px; text-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+
+        /* 筛选栏 */
+        .filter-bar {
+            position: sticky; top: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+            padding: 20px 0; border-bottom: 1px solid #eee; z-index: 100; text-align: center;
+        }
+        .filter-btn {
+            border: none; background: #f0f0f0; padding: 8px 25px; margin: 0 5px; border-radius: 20px;
+            cursor: pointer; font-weight: 600; transition: 0.3s;
+        }
+        .filter-btn.active, .filter-btn:hover { background: var(--dark); color: white; }
+
+        /* 路线网格 */
+        .container { max-width: 1200px; margin: 50px auto; padding: 0 20px; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        
+        .card { border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: 0.3s; cursor: pointer; background: white; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+        .card-img { height: 250px; width: 100%; object-fit: cover; background: #eee; }
+        .card-body { padding: 25px; }
+        .card-tag { font-size: 0.8rem; color: var(--primary); font-weight: bold; margin-bottom: 5px; display: block; }
+        .card-title { font-size: 1.25rem; font-weight: bold; margin-bottom: 10px; }
+        .card-meta { display: flex; gap: 15px; color: #666; font-size: 0.9rem; margin-bottom: 15px; }
+        .btn-detail { display: block; width: 100%; padding: 10px; border: 1px solid #ddd; text-align: center; border-radius: 8px; text-decoration: none; color: #333; transition: 0.3s; }
+        .btn-detail:hover { background: var(--dark); color: white; border-color: var(--dark); }
+
+        /* 加载更多 */
+        .load-more { text-align: center; margin: 50px 0; }
+        .btn-load { background: white; border: 2px solid var(--dark); padding: 12px 40px; border-radius: 30px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-load:hover { background: var(--dark); color: white; }
+
+        /* 底部说明 */
+        .features { background: var(--gray); padding: 80px 20px; text-align: center; }
+        .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 1000px; margin: 40px auto 0; gap: 40px; }
+        .feat-icon { font-size: 2.5rem; color: var(--primary); margin-bottom: 20px; }
+
+        /* 返回按钮 */
+        .back-nav { position: fixed; top: 20px; left: 20px; z-index: 999; }
+        .back-nav a { background: white; padding: 10px 20px; border-radius: 30px; text-decoration: none; color: black; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        @media(max-width: 800px) { .grid, .feat-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="back-nav"><a href="index.html">← 返回首页</a></div>
+
+    <div class="hero">
+        <div class="hero-content">
+            <h1>发现 500+ 条经典路线</h1>
+            <p>从森林到雪山，每一步都是风景</p>
+        </div>
+    </div>
+
+    <!-- JS 筛选器 -->
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterRoutes('all')">全部</button>
+        <button class="filter-btn" onclick="filterRoutes('easy')">🟢 休闲</button>
+        <button class="filter-btn" onclick="filterRoutes('hard')">🔴 硬核</button>
+        <button class="filter-btn" onclick="filterRoutes('snow')">❄️ 雪山</button>
+    </div>
+
+    <div class="container">
+        <!-- JS 将在这里渲染卡片 -->
+        <div class="grid" id="routeGrid"></div>
+        
+        <div class="load-more">
+            <button class="btn-load" onclick="loadMore()">加载更多路线</button>
+        </div>
+    </div>
+
+    <div class="features reveal">
+        <h2>为什么选择我们的路书？</h2>
+        <div class="feat-grid">
+            <div>
+                <i class="fas fa-satellite feat-icon"></i>
+                <h3>北斗卫星定位</h3>
+                <p>每条轨迹都经过专业领队实地校准，误差小于 5 米。</p>
+            </div>
+            <div>
+                <i class="fas fa-mountain feat-icon"></i>
+                <h3>3D 地形预览</h3>
+                <p>出发前即可查看海拔升降数据，合理分配体能。</p>
+            </div>
+            <div>
+                <i class="fas fa-download feat-icon"></i>
+                <h3>离线可用</h3>
+                <p>无网络环境也能查看水源点和营地位置。</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. 数据源 (JS 核心：数组对象)
+        const routesData = [
+            { id: 1, title: '雨崩神瀑徒步', tag: '雪山 · 硬核', level: 'hard', img: 1018, dist: '14km', time: '6h' },
+            { id: 2, title: '喀纳斯三湾漫步', tag: '森林 · 休闲', level: 'easy', img: 1015, dist: '8km', time: '3h' },
+            { id: 3, title: '四姑娘山二峰攀登', tag: '高海拔 · 硬核', level: 'hard', img: 1036, dist: '22km', time: '2天' },
+            { id: 4, title: '西湖群山环线', tag: '城市 · 休闲', level: 'easy', img: 1040, dist: '10km', time: '4h' },
+            { id: 5, title: '长白山北坡穿越', tag: '雪地 · 雪山', level: 'snow', img: 1002, dist: '18km', time: '8h' },
+            { id: 6, title: '武功山云海反穿', tag: '草甸 · 硬核', level: 'hard', img: 1024, dist: '25km', time: '2天' }
+        ];
+
+        const grid = document.getElementById('routeGrid');
+
+        // 2. 渲染函数 (DOM 操作)
+        function render(data) {
+            grid.innerHTML = ''; // 清空
+            data.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'card reveal';
+                // 动画延迟
+                card.style.transitionDelay = `${index * 0.1}s`;
+                card.innerHTML = `
+                    <img src="https://picsum.photos/id/${item.img}/600/400" class="card-img" onerror="this.src='https://via.placeholder.com/600x400?text=Image+Error'">
+                    <div class="card-body">
+                        <span class="card-tag">${item.tag}</span>
+                        <div class="card-title">${item.title}</div>
+                        <div class="card-meta">
+                            <span><i class="fas fa-ruler"></i> ${item.dist}</span>
+                            <span><i class="fas fa-clock"></i> ${item.time}</span>
+                        </div>
+                        <a href="#" class="btn-detail" onclick="alert('即将跳转到详情页: ${item.title}')">查看详情</a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            // 触发动画
+            setTimeout(checkScroll, 100);
+        }
+
+        // 3. 筛选功能 (Filter)
+        function filterRoutes(type) {
+            // 按钮样式
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if(type === 'all') {
+                render(routesData);
+            } else if (type === 'snow') {
+                render(routesData.filter(r => r.tag.includes('雪')));
+            } else {
+                render(routesData.filter(r => r.level === type));
+            }
+        }
+
+        // 4. 加载更多 (模拟)
+        function loadMore() {
+            const btn = document.querySelector('.btn-load');
+            btn.innerText = '加载中...';
+            setTimeout(() => {
+                // 复制一份数据追加进去
+                render([...routesData, ...routesData]); 
+                btn.style.display = 'none';
+            }, 1000);
+        }
+
+        // 5. 滚动监听 (Intersection Observer 也可以，这里用简单的 Scroll)
+        function checkScroll() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(el => {
+                const windowHeight = window.innerHeight;
+                const elementTop = el.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 50) {
+                    el.classList.add('active');
+                }
+            });
+        }
+        window.addEventListener('scroll', checkScroll);
+
+        // 初始化
+        render(routesData);
+    </script>
+</body>
+</html>

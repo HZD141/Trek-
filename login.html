@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录 - 驴友社区</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 复用注册页的优秀样式，保持风格统一 */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Noto Sans SC', sans-serif; }
+        :root {
+            --primary: #2c6e31; --gradient: linear-gradient(135deg, #2c6e31 0%, #4a7c51 100%);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1); --transition: all 0.3s ease;
+        }
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative;
+        }
+        /* 装饰背景 */
+        .circle-bg { position: absolute; border-radius: 50%; opacity: 0.1; z-index: -1; }
+        .circle-1 { width: 300px; height: 300px; background: var(--primary); top: -50px; left: -50px; }
+        .circle-2 { width: 400px; height: 400px; background: #f39c12; bottom: -100px; right: -100px; }
+        
+        .login-card {
+            background: white; padding: 40px; border-radius: 20px;
+            box-shadow: var(--shadow); width: 100%; max-width: 400px;
+            text-align: center; position: relative; z-index: 1;
+        }
+        .logo { 
+            font-size: 3rem; color: var(--primary); margin-bottom: 10px; 
+            animation: bounce 2s infinite; 
+        }
+        @keyframes bounce { 0%, 100% {transform: translateY(0);} 50% {transform: translateY(-10px);} }
+        
+        h2 { margin-bottom: 5px; color: #333; }
+        p { color: #666; margin-bottom: 30px; font-size: 0.9rem; }
+        
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: 500; }
+        .input-box { position: relative; }
+        .input-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #888; }
+        .input-box input {
+            width: 100%; padding: 12px 12px 12px 40px; border: 2px solid #eee;
+            border-radius: 10px; outline: none; transition: var(--transition);
+        }
+        .input-box input:focus { border-color: var(--primary); }
+        
+        .btn-login {
+            width: 100%; padding: 12px; background: var(--gradient); border: none;
+            color: white; border-radius: 10px; font-size: 1rem; font-weight: 600;
+            cursor: pointer; transition: var(--transition); margin-top: 10px;
+        }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(44, 110, 49, 0.3); }
+        
+        .links { margin-top: 20px; display: flex; justify-content: space-between; font-size: 0.9rem; }
+        .links a { color: #666; text-decoration: none; transition: var(--transition); }
+        .links a:hover { color: var(--primary); }
+        /* ================== 黑夜模式通用样式 (请复制到所有页面) ================== */
+:root {
+    /* 定义黑夜模式的颜色变量 */
+    --bg-dark: #1a1a1a;
+    --card-dark: #2d2d2d;
+    --text-dark-mode: #f0f0f0;
+    --border-dark: #444;
+}
+
+/* 当 body 有 dark-mode 类时生效 */
+body.dark-mode {
+    background: var(--bg-dark) !important;
+    color: var(--text-dark-mode) !important;
+    background-image: none !important; /* 去掉原本的浅色渐变背景 */
+}
+
+/* 卡片、容器变黑 */
+body.dark-mode .container,
+body.dark-mode .nav-container,
+body.dark-mode .category-card,
+body.dark-mode .route-card,
+body.dark-mode .register-card,
+body.dark-mode .sidebar-card,
+body.dark-mode .feature-card,
+body.dark-mode .article-card,
+body.dark-mode .info-card,
+body.dark-mode .form-card, 
+body.dark-mode .tab-section,
+body.dark-mode .article-list,
+body.dark-mode .difficulty-card,
+body.dark-mode .stats-card,
+body.dark-mode .routes-section,
+body.dark-mode .terms-content,
+body.dark-mode .sidebar-nav {
+    background-color: var(--card-dark) !important;
+    color: var(--text-dark-mode) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5) !important;
+    border-color: var(--border-dark) !important;
+}
+
+/* 文字颜色修正 */
+body.dark-mode h1, 
+body.dark-mode h2, 
+body.dark-mode h3, 
+body.dark-mode h4, 
+body.dark-mode p, 
+body.dark-mode li, 
+body.dark-mode span,
+body.dark-mode strong {
+    color: var(--text-dark-mode) !important;
+}
+
+/* 输入框变黑 */
+body.dark-mode input, 
+body.dark-mode textarea, 
+body.dark-mode select {
+    background-color: #333 !important;
+    color: white !important;
+    border-color: #555 !important;
+}
+
+/* 链接颜色微调 */
+body.dark-mode a {
+    color: #6ab04c !important; /* 浅绿色，黑底上看更清晰 */
+}
+body.dark-mode .btn,
+body.dark-mode button {
+    filter: brightness(0.9);
+}
+
+/* 导航栏特殊处理 */
+body.dark-mode .navbar,
+body.dark-mode .header-banner,
+body.dark-mode .header {
+    background-color: #222 !important; /* 头部稍微深一点 */
+}
+/* 去除一些白色遮罩 */
+body.dark-mode .image-content {
+    background-color: rgba(45, 45, 45, 0.95) !important;
+}
+/* 列表项的边框 */
+body.dark-mode .gear-item,
+body.dark-mode .article-item,
+body.dark-mode .contact-item {
+    background-color: #363636 !important;
+    border-color: #444 !important;
+}
+    </style>
+</head>
+<body>
+    <div class="circle-bg circle-1"></div>
+    <div class="circle-bg circle-2"></div>
+
+    <div class="login-card">
+        <div class="logo"><i class="fas fa-hiking"></i></div>
+        <h2>欢迎回来</h2>
+        <p>登录以访问您的驴友社区账号</p>
+        
+        <form action="index.html"> <!-- 登录后跳转到首页 -->
+            <div class="form-group">
+                <label>账号/手机号</label>
+                <div class="input-box">
+                    <i class="fas fa-user"></i>
+                    <input type="text" placeholder="请输入账号" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <div class="input-box">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" placeholder="请输入密码" required>
+                </div>
+            </div>
+            <button type="submit" class="btn-login">立即登录</button>
+        </form>
+        
+        <div class="links">
+            <a href="register.html">没有账号？去注册</a>
+        </div>
+    </div>
+    <!-- 回到顶部按钮脚本 -->
+<div id="backToTop" style="position: fixed; bottom: 30px; right: 30px; background: #2c6e31; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; opacity: 0; transition: all 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 999;">
+    <i class="fas fa-arrow-up"></i>
+</div>
+
+<script>
+    // 简单的原生JS实现滚动监听
+    const backBtn = document.getElementById('backToTop');
+    window.onscroll = function() {
+        if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+            backBtn.style.opacity = '1';
+            backBtn.style.transform = 'translateY(0)';
+        } else {
+            backBtn.style.opacity = '0';
+            backBtn.style.transform = 'translateY(20px)';
+        }
+    };
+    backBtn.onclick = function() {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    };
+</script>
+<!-- ================== 黑夜模式组件 (开始) ================== -->
+<style>
+    /* 黑夜模式的核心变量覆盖 */
+    body.dark-mode {
+        --bg-light: #121212;            /* 背景变深黑 */
+        --bg-gradient: linear-gradient(135deg, #121212 0%, #2d3436 100%);
+        --text-dark: #e0e0e0;           /* 文字变灰白 */
+        --text-gray: #a0a0a0;
+        --card-bg: #1e1e1e;             /* 卡片背景变深灰 */
+        --shadow: 0 4px 15px rgba(0, 0, 0, 0.5); /* 阴影更深 */
+    }
+
+    /* 针对黑夜模式的具体元素调整 */
+    body.dark-mode .nav-container,
+    body.dark-mode .nav-container a,
+    body.dark-mode .feature-card,
+    body.dark-mode .article-card,
+    body.dark-mode .sidebar-card,
+    body.dark-mode .route-card,
+    body.dark-mode .register-card,
+    body.dark-mode .login-card,
+    body.dark-mode .difficulty-card,
+    body.dark-mode .stats-card,
+    body.dark-mode .terms-content,
+    body.dark-mode .sidebar-nav,
+    body.dark-mode .search-bar,
+    body.dark-mode .article-list,
+    body.dark-mode .tab-section,
+    body.dark-mode .navbar {
+        background-color: var(--card-bg) !important;
+        color: var(--text-dark) !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    
+    /* 文字颜色修正 */
+    body.dark-mode h1, 
+    body.dark-mode h2, 
+    body.dark-mode h3, 
+    body.dark-mode strong,
+    body.dark-mode .nav-menu a {
+        color: #ffffff !important;
+    }
+    
+    body.dark-mode p, 
+    body.dark-mode li,
+    body.dark-mode .nav-item a {
+        color: #b0b0b0 !important;
+    }
+
+    /* 针对输入框的适配 */
+    body.dark-mode input,
+    body.dark-mode textarea,
+    body.dark-mode select {
+        background-color: #2d2d2d;
+        color: white;
+        border-color: #444;
+    }
+
+    /* 黑夜模式切换按钮样式 */
+    #theme-toggle {
+        position: fixed;
+        bottom: 100px; /* 在回到顶部按钮上方 */
+        right: 30px; /* 与回到顶部按钮对齐 */
+        width: 50px;
+        height: 50px;
+        background-color: #333;
+        color: #f1c40f; /* 月亮黄 */
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+        z-index: 1000;
+        border: 2px solid #444;
+    }
+    
+    #theme-toggle:hover {
+        transform: rotate(30deg) scale(1.1);
+    }
+
+    /* 白天模式下的按钮样式 */
+    body.dark-mode #theme-toggle {
+        background-color: #f1c40f;
+        color: #333;
+        border-color: #fff;
+    }
+</style>
+
+<!-- 悬浮开关按钮 -->
+<div id="theme-toggle" onclick="toggleTheme()" title="切换黑夜/白天模式">
+    <i class="fas fa-moon"></i>
+</div>
+
+<script>
+    // 获取按钮图标元素
+    const toggleBtn = document.getElementById('theme-toggle');
+    const icon = toggleBtn.querySelector('i');
+
+    // 1. 检查本地存储中是否有用户之前的选择
+    const currentTheme = localStorage.getItem('theme');
+    
+    // 如果之前保存了 dark，则初始化为黑夜模式
+    if (currentTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        icon.classList.remove('fa-moon');
+        icon.classList.add('fa-sun'); // 变成太阳图标
+    }
+
+    // 2. 切换模式的函数
+    function toggleTheme() {
+        // 切换 body 的类名
+        document.body.classList.toggle('dark-mode');
+        
+        // 判断当前是否是黑夜模式
+        if (document.body.classList.contains('dark-mode')) {
+            // 如果是黑夜，切换图标为太阳，并保存状态
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            // 如果是白天，切换图标为月亮，并保存状态
+            icon.classList.remove('fa-sun');
+            icon.classList.add('fa-moon');
+            localStorage.setItem('theme', 'light');
+        }
+    }
+</script>
+<!-- ================== 黑夜模式组件 (结束) ================== -->
+</body>
+</html>

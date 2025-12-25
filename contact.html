@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系我们 | 24小时支持</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #2c6e31; 
+            --primary-light: #4a7c51;
+            --accent: #f39c12;
+            --text: #333; 
+            --bg-light: #f8f9fa;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Microsoft YaHei', sans-serif; }
+        
+        body { background: var(--bg-light); min-height: 100vh; position: relative; overflow-x: hidden; }
+
+        /* 全屏背景图 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat fixed;
+            filter: brightness(0.4);
+            z-index: -1;
+        }
+
+        /* 返回按钮 */
+        .back-nav { 
+            position: fixed; top: 20px; left: 20px; z-index: 999; 
+        }
+        .back-nav a { 
+            background: white; padding: 10px 20px; border-radius: 30px; text-decoration: none; 
+            color: var(--primary); font-weight: 600; box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
+            display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s;
+        }
+        .back-nav a:hover { 
+            background: var(--primary); color: white; transform: translateY(-2px); 
+            box-shadow: 0 8px 20px rgba(44, 110, 49, 0.4); 
+        }
+
+        /* Hero区域 */
+        .hero-section {
+            background: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+            padding: 100px 20px 80px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.7));
+        }
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-30px); }
+        }
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: slideDown 0.8s ease-out;
+        }
+        .hero-content p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            animation: slideDown 0.8s ease-out 0.2s backwards;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: -50px auto 60px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 卡片布局 */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* 联系方式卡片 */
+        .info-cards {
+            display: grid;
+            gap: 20px;
+        }
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            border-left: 4px solid var(--primary);
+            opacity: 0;
+            transform: translateX(-30px);
+            animation: slideInLeft 0.6s ease-out forwards;
+        }
+        .info-card:nth-child(1) { animation-delay: 0.1s; }
+        .info-card:nth-child(2) { animation-delay: 0.2s; }
+        .info-card:nth-child(3) { animation-delay: 0.3s; }
+        .info-card:nth-child(4) { animation-delay: 0.4s; }
+        
+        @keyframes slideInLeft {
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .info-card i {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        .info-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+        .info-card p {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        /* 表单卡片 */
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateX(30px);
+            animation: slideInRight 0.6s ease-out 0.3s forwards;
+        }
+        @keyframes slideInRight {
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .form-card h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+        .form-card > p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(224, 224, 224, 0.5);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: rgba(250, 250, 250, 0.8);
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 0 3px rgba(44, 110, 49, 0.1);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* 字符计数器 */
+        .char-counter {
+            position: absolute;
+            right: 10px;
+            bottom: -20px;
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        /* 提交按钮 */
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(44, 110, 49, 0.3);
+        }
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(44, 110, 49, 0.4);
+        }
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* 成功消息 */
+        .success-message {
+            position: fixed;
+            top: 100px;
+            right: -400px;
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-left: 4px solid #27ae60;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+        }
+        .success-message.show {
+            right: 20px;
+        }
+        .success-message i {
+            color: #27ae60;
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* FAQ区域 */
+        .faq-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            margin-top: 30px;
+        }
+        .faq-section h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: var(--text);
+        }
+        .faq-item {
+            border-bottom: 1px solid #eee;
+            padding: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1.05rem;
+        }
+        .faq-question i {
+            color: var(--primary);
+            transition: transform 0.3s;
+        }
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            color: #666;
+            line-height: 1.8;
+        }
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+            margin-top: 15px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 900px) {
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+            .form-card, .info-cards {
+                animation: slideInLeft 0.6s ease-out forwards;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 返回按钮 -->
+    <div class="back-nav"><a href="index.html"><i class="fas fa-arrow-left"></i> 返回主页</a></div>
+
+    <!-- Hero区域 -->
+    <div class="hero-section">
+        <div class="hero-content">
+            <h1><i class="fas fa-comments"></i> 联系我们</h1>
+            <p>我们随时准备为您提供帮助，无论您有任何问题或建议</p>
+        </div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="container">
+        <div class="contact-grid">
+            <!-- 左侧：联系方式 -->
+            <div class="info-cards">
+                <div class="info-card">
+                    <i class="fas fa-phone-alt"></i>
+                    <h3>电话咨询</h3>
+                    <p>客服热线：188-6394-0810<br>服务时间：周一至周日 9:00-21:00</p>
+                </div>
+                <div class="info-card">
+                    <i class="fas fa-envelope"></i>
+                    <h3>邮件联系</h3>
+                    <p>3485059257@qq.com<br>我们会在24小时内回复您</p>
+                </div>
+                <div class="info-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h3>办公地址</h3>
+                    <p>山东省济南市<br>济南大学西校区</p>
+                </div>
+                <div class="info-card">
+                    <i class="fab fa-weixin"></i>
+                    <h3>微信客服</h3>
+                    <p>微信号：lhx060203<br>扫码添加专属客服</p>
+                </div>
+            </div>
+
+            <!-- 右侧：表单 -->
+            <div class="form-card">
+                <h2>在线留言</h2>
+                <p>填写表单，我们将尽快与您联系</p>
+                
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="name"><i class="fas fa-user"></i> 您的姓名 *</label>
+                        <input type="text" id="name" placeholder="请输入您的姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email"><i class="fas fa-envelope"></i> 电子邮箱 *</label>
+                        <input type="email" id="email" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone"><i class="fas fa-mobile-alt"></i> 联系电话</label>
+                        <input type="tel" id="phone" placeholder="方便联系的电话号码">
+                    </div>
+                    <div class="form-group">
+                        <label for="subject"><i class="fas fa-tag"></i> 留言主题 *</label>
+                        <input type="text" id="subject" placeholder="简要描述您的问题" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 35px;">
+                        <label for="message"><i class="fas fa-comment-dots"></i> 详细内容 *</label>
+                        <textarea id="message" placeholder="请详细描述您的问题或建议..." required maxlength="500"></textarea>
+                        <span class="char-counter"><span id="charCount">0</span>/500</span>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <span>发送留言</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- FAQ区域 -->
+        <div class="faq-section">
+            <h2><i class="fas fa-question-circle"></i> 常见问题</h2>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>如何加入徒步活动？</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    您可以在首页浏览活动列表，选择感兴趣的活动点击报名，填写相关信息后即可完成报名。我们会在活动前3天通过短信和邮件通知您具体集合信息。
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>新手可以参加吗？需要什么装备？</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    当然可以！我们有专门的新手入门路线。基础装备包括：登山鞋、背包、冲锋衣、登山杖等。详细装备清单可查看"装备指南"页面，或咨询客服获取定制建议。
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>活动费用包含哪些内容？</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    费用通常包含：专业领队费用、户外保险、公共装备、应急药品等。不包含往返大交通、个人装备租赁、餐饮费用（AA制）。具体以活动详情页为准。
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>如何取消已报名的活动？</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    活动开始前7天以上取消可全额退款，3-7天内取消退款50%，3天内取消不予退款。如遇恶劣天气等不可抗力因素导致活动取消，将全额退款。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功提示 -->
+    <div class="success-message" id="successMsg">
+        <i class="fas fa-check-circle"></i>
+        <span>留言发送成功！我们会尽快回复您。</span>
+    </div>
+
+    <!-- JavaScript交互 -->
+    <script>
+        // 1. 表单提交处理（含动画效果）
+        const form = document.getElementById('contactForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const successMsg = document.getElementById('successMsg');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 按钮加载动画
+            const originalContent = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 发送中...';
+            submitBtn.style.opacity = '0.7';
+            submitBtn.disabled = true;
+
+            // 模拟发送延迟
+            setTimeout(() => {
+                // 显示成功消息
+                successMsg.classList.add('show');
+                
+                // 3秒后隐藏
+                setTimeout(() => {
+                    successMsg.classList.remove('show');
+                }, 3000);
+
+                // 恢复按钮
+                submitBtn.innerHTML = '<i class="fas fa-check"></i> 发送成功';
+                submitBtn.style.background = '#27ae60';
+                
+                // 重置表单
+                setTimeout(() => {
+                    form.reset();
+                    document.getElementById('charCount').textContent = '0';
+                    submitBtn.innerHTML = originalContent;
+                    submitBtn.style.opacity = '1';
+                    submitBtn.style.background = '';
+                    submitBtn.disabled = false;
+                }, 2000);
+            }, 1500);
+        });
+
+        // 2. 字符计数器
+        const messageTextarea = document.getElementById('message');
+        const charCount = document.getElementById('charCount');
+
+        messageTextarea.addEventListener('input', function() {
+            const count = this.value.length;
+            charCount.textContent = count;
+            
+            // 接近上限时变色提示
+            if (count > 450) {
+                charCount.style.color = '#e74c3c';
+            } else if (count > 400) {
+                charCount.style.color = '#f39c12';
+            } else {
+                charCount.style.color = '#999';
+            }
+        });
+
+        // 3. FAQ手风琴效果
+        const faqItems = document.querySelectorAll('.faq-item');
+        
+        faqItems.forEach(item => {
+            item.addEventListener('click', function() {
+                // 关闭其他已打开的项
+                faqItems.forEach(otherItem => {
+                    if (otherItem !== item && otherItem.classList.contains('active')) {
+                        otherItem.classList.remove('active');
+                    }
+                });
+                
+                // 切换当前项
+                this.classList.toggle('active');
+            });
+        });
+
+        // 4. 输入框焦点动画增强
+        const inputs = document.querySelectorAll('input, textarea');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'scale(1.02)';
+                this.parentElement.style.transition = 'transform 0.2s';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'scale(1)';
+            });
+        });
+
+        // 5. 滚动视差效果
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero-section');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+    </script>
+</body>
+</html>

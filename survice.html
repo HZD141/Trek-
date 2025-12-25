@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会员服务 | 解锁荒野</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 答辩高亮：使用 CSS 变量定义暗黑模式配色方案 */
+        :root {
+            --bg: #000000; /* 主背景 */
+            --card-bg: #1c1c1e; /* 卡片背景 */
+            --text-main: #f5f5f7; /* 主文字色 */
+            --text-sub: #86868b; /* 次级文字色 */
+            --accent: #2c6e31; /* 强调色：森林绿 */
+            --gold: #ffd700; /* 黄金色 */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text-main); line-height: 1.5; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+        /* Hero */
+        .service-hero {
+            text-align: center; padding: 100px 20px;
+        }
+        /* 答辩高亮：使用 Webkit 渐变裁剪文字，创造高级感标题 */
+        .hero-title {
+            font-size: 4rem; font-weight: 700; background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 20px;
+        }
+        .hero-desc { font-size: 1.3rem; color: var(--text-sub); max-width: 600px; margin: 0 auto; }
+
+        /* Feature Icons */
+        .features-row {
+            /* 答辩高亮：使用 Flexbox 实现图标等间距分布 */
+            display: flex; justify-content: space-around; padding: 60px 0; border-bottom: 1px solid #333;
+        }
+        .feature-item { text-align: center; }
+        .feature-icon { font-size: 2.5rem; color: var(--accent); margin-bottom: 15px; }
+        .feature-text { font-weight: 600; font-size: 1.1rem; }
+
+        /* Pricing Cards */
+        .pricing-section { padding: 80px 0; }
+        .pricing-grid {
+            /* 答辩高亮：使用 CSS Grid 实现不等宽列布局，突出中间卡片 */
+            display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 20px; align-items: center;
+        }
+
+        .price-card {
+            background: var(--card-bg); padding: 40px; border-radius: 24px; text-align: center;
+            border: 1px solid #333; transition: 0.3s;
+        }
+        .price-card.featured {
+            background: #2c2c2e; border: 2px solid var(--accent); transform: scale(1.05); position: relative; z-index: 10;
+        }
+        .price-card:hover { transform: translateY(-10px); }
+
+        .plan-name { font-size: 1.2rem; font-weight: 600; color: var(--text-sub); margin-bottom: 10px; }
+        .plan-price { font-size: 3rem; font-weight: 700; margin-bottom: 30px; }
+        .plan-period { font-size: 1rem; color: var(--text-sub); }
+
+        .feature-list { list-style: none; text-align: left; margin: 30px 0; }
+        .feature-list li { padding: 12px 0; border-bottom: 1px solid #333; color: #ddd; font-size: 0.95rem; }
+        .feature-list li i { color: var(--accent); margin-right: 10px; width: 20px; }
+
+        .btn {
+            display: block; width: 100%; padding: 15px; border-radius: 12px; text-decoration: none; font-weight: 600; transition: 0.3s;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #3aa841; }
+        .btn-secondary { background: #333; color: white; }
+        .btn-secondary:hover { background: #444; }
+
+        /* FAQ */
+        .faq-section { padding: 80px 0; max-width: 800px; margin: 0 auto; }
+        .faq-title { text-align: center; font-size: 2.5rem; margin-bottom: 50px; }
+        .faq-item { border-bottom: 1px solid #333; }
+        .faq-question {
+            padding: 25px 0; cursor: pointer; font-size: 1.2rem; font-weight: 500; display: flex; justify-content: space-between;
+        }
+        .faq-answer {
+            max-height: 0; overflow: hidden; transition: 0.4s ease; color: var(--text-sub); line-height: 1.6;
+        }
+        .faq-answer p { padding-bottom: 25px; }
+        .faq-item.active .faq-question { color: var(--accent); }
+        .faq-item.active .faq-question i { transform: rotate(180deg); }
+
+        /* Back Button */
+        .back-nav { position: absolute; top: 30px; left: 30px; }
+        .back-nav a { color: #888; text-decoration: none; font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+        .back-nav a:hover { color: white; }
+        
+        /* 答辩加分项：基础响应式布局 */
+        @media (max-width: 900px) {
+            .pricing-grid {
+                grid-template-columns: 1fr; /* 切换为单列堆叠 */
+                gap: 30px;
+            }
+            .price-card.featured {
+                transform: scale(1.0); /* 移动端取消放大效果 */
+            }
+            .features-row {
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+            .feature-item {
+                width: 30%;
+            }
+            .hero-title {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="back-nav"><a href="index.html"><i class="fas fa-arrow-left"></i> 返回</a></div>
+
+    <section class="service-hero container">
+        <h1 class="hero-title">升级您的探险体验。</h1>
+        <p class="hero-desc">获取专业离线地图、一对一专家规划指导以及紧急 SOS 救援服务。</p>
+        
+        <div class="features-row">
+            <div class="feature-item">
+                <i class="fas fa-satellite feature-icon"></i>
+                <div class="feature-text">离线地图</div>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-user-shield feature-icon"></i>
+                <div class="feature-text">SOS 支持</div>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-route feature-icon"></i>
+                <div class="feature-text">自定义路线</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing-section container">
+        <div class="pricing-grid">
+            <div class="price-card">
+                <div class="plan-name">探索者 (Explorer)</div>
+                <div class="plan-price">免费</div>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check"></i> 基础路线搜索</li>
+                    <li><i class="fas fa-check"></i> 社区访问权限</li>
+                    <li style="opacity:0.3"><i class="fas fa-times"></i> 离线地图</li>
+                    <li style="opacity:0.3"><i class="fas fa-times"></i> SOS 警报</li>
+                </ul>
+                <a href="#" class="btn btn-secondary">当前计划</a>
+            </div>
+
+            <div class="price-card featured">
+                <div style="color:var(--accent); font-weight:bold; margin-bottom:10px;">最受欢迎</div>
+                <div class="plan-name">专业徒步者 (Pro Hiker)</div>
+                <div class="plan-price">¥19<span class="plan-period">/月</span></div>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check"></i> **无限** 离线地图</li>
+                    <li><i class="fas fa-check"></i> 详细地形图</li>
+                    <li><i class="fas fa-check"></i> 无广告体验</li>
+                    <li><i class="fas fa-check"></i> 装备折扣 (10%)</li>
+                </ul>
+                <a href="#" class="btn btn-primary">免费试用</a>
+            </div>
+
+            <div class="price-card">
+                <div class="plan-name">精英探险家 (Elite Expedition)</div>
+                <div class="plan-price">¥199<span class="plan-period">/年</span></div>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check"></i> 所有专业版功能</li>
+                    <li><i class="fas fa-check"></i> **蓝天救援队** 优先响应</li>
+                    <li><i class="fas fa-check"></i> 一对一行程规划</li>
+                    <li><i class="fas fa-check"></i> 装备折扣 (20%)</li>
+                </ul>
+                <a href="#" class="btn btn-secondary">立即升级</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq-section">
+        <h2 class="faq-title">常见问题解答 (FAQ)</h2>
+        
+        <div class="faq-item">
+            <div class="faq-question">我可以随时取消订阅吗？ <i class="fas fa-chevron-down"></i></div>
+            <div class="faq-answer"><p>是的，您可以随时取消订阅。您的会员权益将持续到当前计费周期结束。</p></div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-question">SOS 服务如何工作？ <i class="fas fa-chevron-down"></i></div>
+            <div class="faq-answer"><p>我们的应用直接连接到蓝天救援系统。在紧急情况下，您的 GPS 坐标会即时发送给最近的救援站。</p></div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-question">是否有学生折扣？ <i class="fas fa-chevron-down"></i></div>
+            <div class="faq-answer"><p>是的！持有有效学生证件的学生可以享受专业徒步者计划 50% 的折扣。</p></div>
+        </div>
+    </section>
+
+    <script>
+        // 答辩高亮：FAQ 问答切换逻辑，使用 JavaScript 实现平滑过渡
+        const faqs = document.querySelectorAll('.faq-item');
+        faqs.forEach(faq => {
+            faq.addEventListener('click', () => {
+                faq.classList.toggle('active');
+                const answer = faq.querySelector('.faq-answer');
+                if(faq.classList.contains('active')) {
+                    // 使用 scrollHeight 实现平滑的 "max-height" 动画
+                    answer.style.maxHeight = answer.scrollHeight + 'px';
+                } else {
+                    answer.style.maxHeight = 0;
+                }
+            })
+        })
+    </script>
+</body>
+</html>
